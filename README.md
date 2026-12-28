@@ -49,7 +49,17 @@ curl 'http://127.0.0.1:8170/__log'               # 변경 요청 기록을 읽�
 ```bash
 npm run typecheck
 npm test
+npx playwright install chromium  # 처음 한 번
+npm run test:e2e
 ```
+
+`npm run test:e2e`는 모의 서버와 Expo 웹을 자동으로 띄웁니다. 기본 포트 8170과 8171을 비워 두거나 `MOCK_PORT`, `MOCK_WEB_PORT`로 바꾸세요.
+
+`main`으로 보내는 PR에서 문서만 바뀐 경우를 제외하고 다음 검사를 실행합니다. GitHub Actions에서도 수동으로 실행할 수 있습니다.
+
+- **타입 검사와 단위 테스트**에서 TypeScript와 Jest를 실행합니다.
+- **파트너 앱 E2E**에서 PR의 웹 앱을 Chromium으로 열어 모의 로그인, 견적 전송과 목록 반영, 예약 취소 뒤 조회 실패와 재시도를 확인합니다.
+- **공용 E2E**에서 [isajjim-e2e의 워크플로](https://github.com/FitTruck/isajjim-e2e/blob/main/.github/workflows/e2e.yml)를 호출합니다. 고객 앱·백엔드·AI의 기본 브랜치를 함께 실행하며 파트너 앱의 화면은 위의 별도 검사에서 확인합니다.
 
 ## 구조
 
