@@ -33,8 +33,8 @@ test('새 요청에 견적을 보내면 보낸 견적에서 금액과 설명을 
 });
 
 test('예약 취소 후 상세 조회에 실패해도 고객 이름과 상세 주소가 남지 않는다', async ({ page }) => {
-  await page.getByRole('button', { name: '이사 일정 보기' }).click();
-  await page.getByRole('button', { name: /예약 확정 오늘.*950,000원/ }).click();
+  await page.getByRole('tab', { name: '일정', exact: true }).click();
+  await page.getByRole('button', { name: /예약 확정.*950,000원/ }).click();
   const privateInfo = ['김서연', '101동 1203호', '3층 301호'];
   for (const text of privateInfo) await expect(page.getByText(text)).toBeVisible();
 
