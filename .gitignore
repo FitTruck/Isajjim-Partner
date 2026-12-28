@@ -1,0 +1,62 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+.claude/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# IDE
+.idea/
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# Mobile signing and store credentials
+*.keystore
+!android/app/debug.keystore
+*.aab
+*.apk
+*.ipa
+*.xcarchive/
+credentials.json
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pfx
+key.properties
+
+# 네이티브 프로젝트는 `expo prebuild`가 app.json으로 만든다
+/ios/
+/android/
+google-services.json
+GoogleService-Info.plist
