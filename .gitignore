@@ -41,6 +41,10 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Playwright
+/test-results/
+/playwright-report/
+
 # Mobile signing and store credentials
 *.keystore
 !android/app/debug.keystore
