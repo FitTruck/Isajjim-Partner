@@ -39,7 +39,8 @@ export function TabBar({ route }: { route: RouteName }) {
     const active = last.current === target;
     return (
       <Pressable
-        key={target} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: active }}
+        key={target} accessibilityRole="tab" accessibilityLabel={label}
+        accessibilityState={{ selected: active }} aria-selected={active}
         onPress={() => { if (!active) navigationRef.navigate(target, undefined, { pop: true }); }}
         style={[styles.item, active && styles.active]}
       >

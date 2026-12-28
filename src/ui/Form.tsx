@@ -61,6 +61,7 @@ export function Chips<T extends string>({ options, selected, onPress, kind = 'mu
         key={value} onPress={() => onPress(value)}
         accessibilityRole={kind === 'multiple' ? 'checkbox' : kind === 'single' ? 'radio' : 'tab'}
         accessibilityState={kind === 'tabs' ? { selected: on } : { checked: on }}
+        aria-selected={kind === 'tabs' ? on : undefined}
         style={[styles.chip, on && styles.chipOn]}
       >
         <Text style={[text.rowStrong, styles.chipText, on && styles.chipTextOn]}>{label}</Text>
