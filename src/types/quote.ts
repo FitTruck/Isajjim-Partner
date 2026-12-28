@@ -1,0 +1,86 @@
+import type { MovingScale } from './partner';
+
+export type QuoteStatus = 'RECEIVED' | 'SENT' | 'DECLINED' | 'SELECTED' | 'COMPLETED' | 'CLOSED' | 'CANCELED';
+
+export interface QuoteRequest {
+  quoteRequestId: number;
+  status: QuoteStatus;
+  movingDate: string;
+  movingScale: MovingScale;
+  startArea: string;
+  endArea: string;
+  expiresAt: string;
+  canSendQuote: boolean;
+  customerId?: number;
+  price?: number;
+  message?: string;
+  proposedPrice?: number;
+  proposedReason?: string;
+  completedAt?: string;
+  canceledBy?: 'CUSTOMER' | 'PARTNER' | 'ADMIN';
+  cancelReason?: string;
+  createdDate: string;
+}
+
+export interface PaymentSummary {
+  paidAmount: number;
+  unpaidAmount: number;
+  refundAmount: number;
+  confirming: boolean;
+}
+
+export type BuildingType = 'VILLA' | 'OFFICETEL' | 'HOUSE' | 'APARTMENT' | 'COMMERCIAL';
+export type LadderTruck = 'REQUIRED' | 'NOT_REQUIRED' | 'NEED_CONFIRM';
+
+export interface MoveLocation {
+  address?: string;
+  detailAddress?: string;
+  buildingType?: BuildingType;
+  floor?: string;
+  elevator?: boolean;
+  ladderTruck?: LadderTruck;
+  parking?: boolean;
+}
+
+export interface Furniture {
+  furnitureId: number;
+  label?: string;
+  type?: string;
+  quantity?: number;
+}
+
+export interface EstimateImage {
+  imageId: number;
+  imageUrl: string;
+  furnitureList?: Furniture[];
+}
+
+export type TruckType = 'TRUCK_1_TON' | 'TRUCK_2_5_TON' | 'TRUCK_5_TON';
+export type BoxType = 'BOX_5' | 'DAN_PLASTIC_BOX_5';
+
+export interface EstimateItem {
+  category: 'TRUCK' | 'BOX';
+  itemType: TruckType | BoxType;
+  quantity?: number;
+}
+
+export interface Estimate {
+  estimateId: number;
+  startLocation?: MoveLocation;
+  endLocation?: MoveLocation;
+  images?: EstimateImage[];
+  items?: EstimateItem[];
+}
+
+export interface QuoteDetail {
+  request: QuoteRequest;
+  customerName?: string;
+  estimate?: Estimate;
+  payment?: PaymentSummary;
+}
+
+export interface Page<T> {
+  content: T[];
+  last: boolean;
+  totalElements: number;
+}

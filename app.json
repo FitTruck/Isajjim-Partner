@@ -1,0 +1,69 @@
+{
+  "expo": {
+    "name": "이사찜 파트너스",
+    "slug": "isajjim-partner",
+    "version": "1.0.0",
+    "scheme": "isajjim-partner",
+    "icon": "./assets/logo.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "web": {
+      "favicon": "./assets/logo.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "사업자등록증과 채팅 사진을 올리려면 사진 접근을 허용해 주세요.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/logo.png",
+          "color": "#FF480E",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "extraPods": [
+              {
+                "name": "GoogleUtilities",
+                "modular_headers": true
+              }
+            ]
+          }
+        }
+      ],
+      "./plugins/withPodDeploymentTarget",
+      "./plugins/withSceneDelegate"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.isajjim.partner",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.isajjim.partner",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    }
+  }
+}
