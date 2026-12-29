@@ -34,7 +34,7 @@ function PaymentCard({ paidAmount, unpaidAmount, refundAmount }: PaymentSummary)
   return <Card title="결제 정보"><Rows rows={rows} /></Card>;
 }
 
-export function DetailCards({ detail, view }: { detail: QuoteDetail; view: DetailView }) {
+export function DetailCards({ detail, view, reload }: { detail: QuoteDetail; view: DetailView; reload: () => unknown }) {
   const navigation = useAppNavigation();
   const { request, customerName, estimate, payment } = detail;
   const reserved = request.status === 'SELECTED';
@@ -54,7 +54,7 @@ export function DetailCards({ detail, view }: { detail: QuoteDetail; view: Detai
       ) : request.price != null && <SentQuoteCard {...request} />}
       {estimate && <LocationsCard request={request} estimate={estimate} />}
       {payment && <PaymentCard {...payment} />}
-      {images.length > 0 && <PhotosCard images={images} />}
+      {images.length > 0 && <PhotosCard images={images} onExpired={reload} />}
       {estimate && (
         <BelongingsCard estimate={estimate}
           onShowAll={() => navigation.navigate('Belongings', { quoteRequestId: request.quoteRequestId })} />
