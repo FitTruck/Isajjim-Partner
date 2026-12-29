@@ -54,3 +54,38 @@ test('예약 취소 후 상세 조회에 실패해도 고객 이름과 상세 �
   await expect(page.getByText(reason)).toBeVisible();
   for (const text of privateInfo) await expect(page.getByText(text)).toHaveCount(0);
 });
+
+test('고객 사진 주소가 만료되면 한 번 다시 조회해 사진을 보여 준다', async ({ page }) => {
+  let issued = 0;
+  let valid = 2;
+  const photoRequests: string[] = [];
+  await page.route(`${mockOrigin}/api/v1/partner/quote-requests/*`, async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    issued += 1;
+    for (const image of body.data.estimate.images) image.imageUrl += `?X-Amz-Signature=${issued}`;
+    await route.fulfill({ response, json: body });
+  });
+  await page.route(`${mockOrigin}/img/room-*`, route => {
+    const { searchParams } = new URL(route.request().url());
+    photoRequests.push(route.request().url());
+    return Number(searchParams.get('X-Amz-Signature')) >= valid ? route.continue() : route.fulfill({ status: 403 });
+  });
+  const photo = page.getByLabel('사진 1 크게 보기').locator('img');
+  const loaded = () => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+
+  await page.getByRole('button', { name: /새 견적 요청/ }).click();
+  await page.getByRole('button', { name: /새 요청.*마포구.*고양시/ }).click();
+  await expect(photo).toHaveAttribute('src', /Signature=2$/);
+  await expect.poll(loaded).toBe(true);
+  expect(issued).toBe(2);
+
+  // 새 주소도 열리지 않으면 조회를 되풀이하지 않는다.
+  valid = Infinity;
+  photoRequests.length = 0;
+  await page.goBack();
+  await page.getByRole('button', { name: /새 요청.*마포구.*고양시/ }).click();
+  await expect.poll(() => photoRequests.some(url => url.endsWith('Signature=4'))).toBe(true);
+  await page.waitForTimeout(1500);
+  expect(issued).toBe(4);
+});

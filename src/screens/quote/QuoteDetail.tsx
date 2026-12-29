@@ -92,7 +92,7 @@ export default function QuoteDetail({ route, navigation }: NativeStackScreenProp
       header={<BackHeader title={view?.title ?? ''} />} refreshing={refreshing} onRefresh={refresh}
       footer={view && view.buttons.length > 0 && view.buttons.map(renderButton)}
     >
-      {data && view ? <DetailCards detail={data.detail} view={view} />
+      {data && view ? <DetailCards detail={data.detail} view={view} reload={reload} />
         : error ? <LoadError error={error} retry={() => void reload()} /> : <Loading />}
       {view?.inlineButtons?.map(renderButton)}
       {data && sheet && (
