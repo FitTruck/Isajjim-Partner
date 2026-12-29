@@ -87,4 +87,4 @@ npm run e2e -- tests/partner-application.spec.ts tests/partner-web.spec.ts
 
 ## 푸시 알림
 
-Firebase에 `com.isajjim.partner` 앱을 등록하고 설정 파일을 `app.json`의 `ios.googleServicesFile`, `android.googleServicesFile`에 연결해야 푸시가 옵니다. 설정 파일은 커밋하지 않습니다. 연결하지 않아도 나머지 기능은 동작합니다.
+Firebase에 `com.isajjim.partner` 앱을 등록하고 설정 파일 두 개(`GoogleService-Info.plist`, `google-services.json`)를 이 폴더에 넣어야 푸시가 옵니다. 파일이 있으면 `app.config.js`가 자동으로 연결하며, 넣은 뒤에는 `npx expo prebuild`를 다시 실행하세요. iOS는 Firebase에 APNs 키도 등록해야 합니다. 설정 파일은 커밋하지 않습니다. 연결하지 않아도 나머지 기능은 동작합니다.
