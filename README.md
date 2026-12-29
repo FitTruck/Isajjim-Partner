@@ -19,7 +19,7 @@ npm run web        # http://localhost:8081
 
 서버 주소는 `EXPO_PUBLIC_BACKEND_DOMAIN`으로 바꿉니다. 정하지 않으면 앱은 배포 서버, 웹은 `http://localhost:8080`에 연결합니다. 백엔드가 웹 접속을 허용하는 주소는 `http://localhost:8081`입니다.
 
-### 모의 서버로 확인하기
+### 모의 서버로 로컬 오류 재현하기
 
 의존성을 설치한 뒤 터미널 두 개에서 실행하세요. 실제 계정이나 개인정보는 사용하지 마세요.
 
@@ -44,22 +44,32 @@ curl 'http://127.0.0.1:8170/__log'               # 변경 요청 기록을 읽�
 
 포트를 바꿀 때는 두 터미널에서 같은 `MOCK_PORT`와 `MOCK_WEB_PORT`를 설정하세요. 서버를 다시 시작하면 테스트 데이터가 초기화됩니다.
 
+모의 서버 시나리오는 로컬에서 오류를 재현할 때만 씁니다. 아래 명령은 모의 서버와 Expo 웹을 자동으로 띄우므로 위에서 실행한 두 서버를 먼저 종료하세요.
+
+```bash
+npx playwright install chromium  # 처음 한 번
+npm run test:e2e
+```
+
 ## 검사
 
 ```bash
 npm run typecheck
 npm test
-npx playwright install chromium  # 처음 한 번
-npm run test:e2e
 ```
 
-`npm run test:e2e`는 모의 서버와 Expo 웹을 자동으로 띄웁니다. 기본 포트 8170과 8171을 비워 두거나 `MOCK_PORT`, `MOCK_WEB_PORT`로 바꾸세요.
+`main`으로 보내는 PR에서는 문서만 바뀐 경우를 제외하고 타입 검사, 단위 테스트와 [공용 E2E](https://github.com/FitTruck/isajjim-e2e/blob/main/.github/workflows/e2e.yml)를 실행합니다. 공용 E2E는 PR의 최신 커밋으로 파트너 웹을 빌드합니다. GitHub Actions에서 수동으로 실행하면 선택한 커밋을 씁니다.
 
-`main`으로 보내는 PR에서 문서만 바뀐 경우를 제외하고 다음 검사를 실행합니다. GitHub Actions에서도 수동으로 실행할 수 있습니다.
+공용 E2E는 고객 웹과 파트너 웹을 실제 백엔드에 연결해 다음 흐름을 확인합니다.
 
-- **타입 검사와 단위 테스트**에서 TypeScript와 Jest를 실행합니다.
-- **파트너 앱 E2E**에서 PR의 웹 앱을 Chromium으로 열어 모의 로그인, 견적 전송과 목록 반영, 예약 취소 뒤 조회 실패와 재시도를 확인합니다.
-- **공용 E2E**에서 [isajjim-e2e의 워크플로](https://github.com/FitTruck/isajjim-e2e/blob/main/.github/workflows/e2e.yml)를 호출합니다. 고객 앱·백엔드·AI의 기본 브랜치를 함께 실행하며 파트너 앱의 화면은 위의 별도 검사에서 확인합니다.
+- 업체 신청과 서류 저장, 관리자 승인, 로그아웃을 확인합니다.
+- 업체가 보낸 견적을 고객 API로 선택한 뒤 예약을 취소하고 고객 개인정보가 가려지는지 확인합니다.
+
+파트너 시나리오만 실행하려면 [isajjim-e2e 실행 안내](https://github.com/FitTruck/isajjim-e2e#실행)에 따라 환경을 준비한 뒤 `isajjim-e2e` 폴더에서 실행하세요.
+
+```bash
+npm run e2e -- tests/partner-application.spec.ts tests/partner-web.spec.ts
+```
 
 ## 구조
 
