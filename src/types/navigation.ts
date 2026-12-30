@@ -1,7 +1,8 @@
+import type { AppLogin } from '../api/appLogin';
 export type RootStackParamList = {
   Gate: undefined;
   Login: undefined;
-  AuthCallback: { accessToken?: string; refreshToken?: string; kakaoIdToken?: string; error?: string } | undefined;
+  AuthCallback: { accessToken?: string; refreshToken?: string; appLogin?: AppLogin; error?: string } | undefined;
   Application: undefined;
 
   Home: undefined;

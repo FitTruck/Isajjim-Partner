@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { loginWithAppleApp } from '../../auth/appleApp';
 import { loginWithKakaoApp } from '../../auth/kakaoApp';
 import { setLastProvider } from '../../auth/tokenStorage';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +13,8 @@ import { color, text } from '../../ui/theme';
 import { BACKEND_DOMAIN } from '../../utils/Server';
 import { lastProvider, PROVIDERS, type Provider } from './providers';
 
+// Apple 로그인은 아이폰 앱에서만 쓴다.
+const SHOWN_PROVIDERS = PROVIDERS.filter(({ id }) => id !== 'apple' || Platform.OS === 'ios');
 const APP_CALLBACK = 'isajjim-partner://oauth2/callback';
 
 async function openOAuth(provider: Provider['id']) {
@@ -32,16 +35,14 @@ export default function Login() {
   }, [isAuthenticated, navigation]);
 
   const start = async ({ id }: Provider) => {
-    if (id === 'apple') {
-      setMessage('Apple 로그인은 준비 중이에요. 다른 방법을 선택해 주세요.');
-      return;
-    }
     setMessage('');
     setLastProvider(id);
-    if (id === 'kakao' && Platform.OS !== 'web') {
-      const result = await loginWithKakaoApp();
+    if (id === 'apple' || (id === 'kakao' && Platform.OS !== 'web')) {
+      const result = id === 'apple' ? await loginWithAppleApp() : await loginWithKakaoApp();
       if (result === 'canceled' || !navigation.isFocused()) return;
-      if (result !== 'unavailable') return navigation.navigate('AuthCallback', { kakaoIdToken: result.idToken });
+      if (result !== 'unavailable') return navigation.navigate('AuthCallback', { appLogin: result });
+      // Apple은 인터넷 창으로 넘길 방법이 없다.
+      if (id === 'apple') return setMessage('Apple로 로그인하지 못했어요. 다시 시도해 주세요.');
     }
     try {
       await openOAuth(id);
@@ -60,7 +61,7 @@ export default function Login() {
         </View>
         {message !== '' && <Text accessibilityLiveRegion="polite" style={[text.rowStrong, styles.muted, styles.message]}>{message}</Text>}
         <View style={styles.buttons}>
-          {PROVIDERS.map(provider => (
+          {SHOWN_PROVIDERS.map(provider => (
             <LoginButton key={provider.id} provider={provider} recent={provider === recent} onPress={() => start(provider)} />
           ))}
         </View>
@@ -72,10 +73,9 @@ export default function Login() {
 function LoginButton({ provider, recent, onPress }: { provider: Provider; recent: boolean; onPress: () => void }) {
   const { id, name, background, foreground, logo, width, height } = provider;
   const label = `${name}로 시작하기`;
-  const notes = [id === 'apple' && '준비 중', recent && '최근에 로그인 했어요'].filter(Boolean);
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={[label, ...notes].join(', ')} onPress={onPress}
+      accessibilityRole="button" accessibilityLabel={recent ? `${label}, 최근에 로그인 했어요` : label} onPress={onPress}
       style={({ pressed }) => [styles.button, { backgroundColor: background }, pressed && styles.pressed]}
     >
       <View style={styles.logo}><Image source={logo} style={{ width, height }} /></View>
