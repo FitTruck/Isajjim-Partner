@@ -30,7 +30,7 @@ npm run dev:mock  # 두 번째 터미널에서 http://localhost:8171 열기
 
 Mac에서 파일 감시 한도 오류(`EMFILE`)가 나면 `CI=1 npm run dev:mock`으로 실행하세요. 이때는 코드를 바꾼 뒤 개발 서버를 다시 시작해야 합니다.
 
-iOS 시뮬레이터에서는 두 번째 명령 대신 `EXPO_PUBLIC_BACKEND_DOMAIN=http://127.0.0.1:8170 npm run ios -- --port 8171`로 앱을 빌드하세요. 카카오, 네이버, Google 중 하나를 선택하면 승인된 테스트 업체로 로그인합니다.
+iOS 시뮬레이터에서는 두 번째 명령 대신 `EXPO_PUBLIC_BACKEND_DOMAIN=http://127.0.0.1:8170 npm run ios -- --port 8171`로 앱을 빌드하세요. 네이버나 Google을 선택하면 승인된 테스트 업체로 로그인합니다. 카카오는 실제 카카오 로그인을 열기 때문에 모의 서버에서 쓸 수 없습니다.
 
 다음 명령으로 상태를 바꾼 뒤 화면을 새로고침하세요. 웹과 시뮬레이터는 서버가 실행되는 동안 같은 데이터를 씁니다.
 

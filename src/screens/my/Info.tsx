@@ -40,6 +40,7 @@ const LICENSES: Record<keyof typeof dependencies, string> = {
   '@expo/metro-runtime': 'MIT',
   '@react-native-async-storage/async-storage': 'MIT',
   '@react-native-masked-view/masked-view': 'MIT',
+  '@react-native-seoul/kakao-login': 'MIT',
   '@react-navigation/native': 'MIT',
   '@react-navigation/native-stack': 'MIT',
   '@stomp/stompjs': 'Apache-2.0',

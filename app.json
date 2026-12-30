@@ -23,6 +23,12 @@
       "expo-secure-store",
       "expo-web-browser",
       [
+        "@react-native-seoul/kakao-login",
+        {
+          "kakaoAppKey": "KAKAO_NATIVE_APP_KEY"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "사업자등록증과 채팅 사진을 올리려면 사진 접근을 허용해 주세요.",
@@ -41,6 +47,11 @@
       [
         "expo-build-properties",
         {
+          "android": {
+            "extraMavenRepos": [
+              "https://devrepo.kakao.com/nexus/content/groups/public/"
+            ]
+          },
           "ios": {
             "extraPods": [
               {
