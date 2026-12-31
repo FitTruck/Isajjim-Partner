@@ -71,7 +71,7 @@ export default function Login() {
 }
 
 function LoginButton({ provider, recent, onPress }: { provider: Provider; recent: boolean; onPress: () => void }) {
-  const { id, name, background, foreground, logo, width, height } = provider;
+  const { name, background, foreground, logo, width, height } = provider;
   const label = `${name}로 시작하기`;
   return (
     <Pressable

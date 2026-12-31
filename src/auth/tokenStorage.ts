@@ -3,7 +3,6 @@ import * as SecureStore from 'expo-secure-store';
 
 const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
-const REDIRECT_PATH_KEY = 'redirectPath';
 const LAST_PROVIDER_KEY = 'lastProvider';
 
 const memoryStore: Record<string, string> = {};
@@ -90,10 +89,6 @@ export const clearTokens = (): void => {
   store.remove(REFRESH_TOKEN_KEY);
   sessionListeners.forEach(listener => listener());
 };
-
-export const setRedirectPath = (path: string): void => store.set(REDIRECT_PATH_KEY, path);
-export const getRedirectPath = (): string | null => store.get(REDIRECT_PATH_KEY);
-export const clearRedirectPath = (): void => store.remove(REDIRECT_PATH_KEY);
 
 export const setLastProvider = (provider: string): void => store.set(LAST_PROVIDER_KEY, provider);
 export const getLastProvider = (): string | null => store.get(LAST_PROVIDER_KEY);
