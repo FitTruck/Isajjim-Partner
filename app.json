@@ -67,6 +67,7 @@
     ],
     "ios": {
       "bundleIdentifier": "com.isajjim.partner",
+      "usesAppleSignIn": true,
       "supportsTablet": false
     },
     "android": {

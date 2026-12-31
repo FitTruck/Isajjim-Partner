@@ -46,6 +46,7 @@ const LICENSES: Record<keyof typeof dependencies, string> = {
   '@stomp/stompjs': 'Apache-2.0',
   axios: 'MIT',
   expo: 'MIT',
+  'expo-apple-authentication': 'MIT',
   'expo-asset': 'MIT',
   'expo-blur': 'MIT',
   'expo-build-properties': 'MIT',

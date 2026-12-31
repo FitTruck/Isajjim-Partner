@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as WebBrowser from 'expo-web-browser';
-import { postKakaoLogin, type Session } from '../../api/kakaoLogin';
+import { postAppLogin, type Session } from '../../api/appLogin';
 import { getAgreeTerms, postAgreeTerms } from '../../api/terms';
 import { readWebCallbackTokens } from '../../auth/webCallback';
 import { useAuth } from '../../context/AuthContext';
@@ -29,7 +29,7 @@ export default function AuthCallback({ route, navigation }: Props) {
   const [tokens] = useState(() => Platform.OS === 'web' ? readWebCallbackTokens(window.location) : route.params);
   const access = tokens?.accessToken ?? '';
   const refresh = tokens?.refreshToken ?? '';
-  const kakaoIdToken = Platform.OS === 'web' ? undefined : route.params?.kakaoIdToken;
+  const appLogin = Platform.OS === 'web' ? undefined : route.params?.appLogin;
   const [status, setStatus] = useState<'checking' | 'terms' | 'error'>('checking');
   const [error, setError] = useState<unknown>();
 
@@ -44,8 +44,8 @@ export default function AuthCallback({ route, navigation }: Props) {
   const check = async () => {
     setStatus('checking');
     try {
-      const session = kakaoIdToken
-        ? await postKakaoLogin(kakaoIdToken, false)
+      const session = appLogin
+        ? await postAppLogin(appLogin, false)
         : await getAgreeTerms(access) ? { accessToken: access, refreshToken: refresh } : null;
       if (session) finish(session);
       else setStatus('terms');
@@ -56,8 +56,8 @@ export default function AuthCallback({ route, navigation }: Props) {
   };
 
   const agree = async () => {
-    if (kakaoIdToken) {
-      const session = await postKakaoLogin(kakaoIdToken, true);
+    if (appLogin) {
+      const session = await postAppLogin(appLogin, true);
       if (session) finish(session);
     } else {
       await postAgreeTerms(access);
@@ -70,7 +70,7 @@ export default function AuthCallback({ route, navigation }: Props) {
     if (Platform.OS === 'web') window.history.replaceState(window.history.state, '', window.location.pathname);
     const start = async () => {
       await closeLoginBrowser();
-      if (kakaoIdToken || (access && refresh)) return check();
+      if (appLogin || (access && refresh)) return check();
       backToLogin();
       showAlert('로그인하지 못했어요', '다시 시도해 주세요');
     };
