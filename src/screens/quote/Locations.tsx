@@ -16,7 +16,7 @@ function Stop({ label, location, reserved, start }: StopProps) {
   const { address, detail, facts } = locationView(location, reserved);
   return (
     <View style={styles.stop}>
-      <View style={start ? styles.startColumn : styles.endColumn}>
+      <View style={styles.column}>
         {start && <Image source={line} contentFit="fill" style={styles.line} />}
         <Image source={start ? startMarker : endMarker} style={styles.marker} />
       </View>
@@ -56,8 +56,7 @@ export function LocationsCard({ request, estimate }: { request: QuoteRequest; es
 const styles = StyleSheet.create({
   stops: { marginTop: 4 },
   stop: { flexDirection: 'row', gap: 8 },
-  startColumn: { width: 18 },
-  endColumn: { width: 12 },
+  column: { width: 12 },
   marker: { width: 12, height: 18 },
   // 위아래로 4씩 넘겨 두 동그라미에 닿게 한다.
   line: { position: 'absolute', left: 0, top: 14, bottom: -4, width: 12 },
