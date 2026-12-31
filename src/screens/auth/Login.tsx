@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { loginWithKakaoApp } from '../../auth/kakaoApp';
 import { setLastProvider } from '../../auth/tokenStorage';
 import { useAuth } from '../../context/AuthContext';
 import { BrandMark, Wordmark } from '../../ui/Brand';
@@ -37,6 +38,11 @@ export default function Login() {
     }
     setMessage('');
     setLastProvider(id);
+    if (id === 'kakao' && Platform.OS !== 'web') {
+      const result = await loginWithKakaoApp();
+      if (result === 'canceled' || !navigation.isFocused()) return;
+      if (result !== 'unavailable') return navigation.navigate('AuthCallback', { kakaoIdToken: result.idToken });
+    }
     try {
       await openOAuth(id);
     } catch {

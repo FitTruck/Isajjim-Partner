@@ -1,7 +1,7 @@
 export type RootStackParamList = {
   Gate: undefined;
   Login: undefined;
-  AuthCallback: { accessToken?: string; refreshToken?: string; error?: string } | undefined;
+  AuthCallback: { accessToken?: string; refreshToken?: string; kakaoIdToken?: string; error?: string } | undefined;
   Application: undefined;
 
   Home: undefined;
