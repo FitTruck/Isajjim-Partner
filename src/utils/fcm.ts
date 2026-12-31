@@ -6,8 +6,9 @@ import { showAlert } from './alert';
 import { getPreferences, shouldNotify } from './notificationPreferences';
 import { getAccessToken, getMyUserId, subscribeUserChange } from '../auth/tokenStorage';
 import api from '../api/axiosInstance';
+import { getNotifications, markNotificationRead } from '../api/notificationApi';
 import { openDestination } from '../auth/navigationRef';
-import { pushDestination } from '../domain/notification';
+import { positiveId, pushDestination } from '../domain/notification';
 
 if (Platform.OS === 'android') {
   Notifications.setNotificationChannelAsync('default', {
@@ -131,6 +132,22 @@ export async function registerFCMToken(): Promise<boolean> {
   }
 }
 
+// 푸시에는 알림 id가 없어 목록에서 같은 알림을 찾는다. 채팅 알림은 목록에 없다.
+async function markTappedRead({ data, body }: Notifications.NotificationContent) {
+  const quoteRequestId = positiveId(data.quoteRequestId);
+  if (!quoteRequestId || positiveId(data.roomId)) return;
+  try {
+    const { notifications } = await getNotifications(0);
+    const same = notifications.filter(item => !item.read && item.type === data.type
+      && item.quoteRequestId === quoteRequestId && (!body || item.body === body));
+    // 내용을 모르면 같은 요청에 온 다른 알림과 구별할 수 없어 최근 것만 바꾼다.
+    const targets = body ? same : same.slice(0, 1);
+    await Promise.all(targets.map(item => markNotificationRead(item.notificationId)));
+  } catch {
+    console.warn('[FCM] 누른 알림을 읽음으로 바꾸지 못함');
+  }
+}
+
 let handledResponse: string | null = null;
 
 function openTapped({ notification }: Notifications.NotificationResponse) {
@@ -141,7 +158,9 @@ function openTapped({ notification }: Notifications.NotificationResponse) {
   handledResponse = key;
   if (!getAccessToken()) return;
   const destination = pushDestination(content.data);
-  if (destination) openDestination(destination);
+  if (!destination) return;
+  openDestination(destination);
+  void markTappedRead(content);
 }
 
 export function setupNotificationTapHandler(): () => void {

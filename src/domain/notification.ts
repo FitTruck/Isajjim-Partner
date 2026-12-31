@@ -1,6 +1,6 @@
 import type { Destination } from '../auth/navigationRef';
 
-const positiveId = (value: unknown): number | null => {
+export const positiveId = (value: unknown): number | null => {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
