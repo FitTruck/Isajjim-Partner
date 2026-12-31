@@ -9,7 +9,6 @@ export interface InfoRow { label: string; value: string }
 export interface Status { before?: string; strong?: string; after?: string }
 
 export const SCALE_LABELS: Record<MovingScale, string> = { SMALL: '소형 이사', FAMILY: '가정 이사' };
-export const MIN_PRICE = 1;
 export const MAX_PRICE = 100_000_000;
 export const MAX_MESSAGE = 2000;
 export const MAX_REASON = 500;

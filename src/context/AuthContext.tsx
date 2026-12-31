@@ -8,7 +8,6 @@ import {
 
 interface AuthState {
   isAuthenticated: boolean;
-  isLoading: boolean;
 }
 
 interface AuthContextType extends AuthState {
@@ -22,7 +21,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isAuthenticated = useSyncExternalStore(subscribeSession, () => !!getAccessToken());
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, isLoading: false, login: setTokens, logout: clearTokens }}>
+    <AuthContext.Provider value={{ isAuthenticated, login: setTokens, logout: clearTokens }}>
       {children}
     </AuthContext.Provider>
   );
