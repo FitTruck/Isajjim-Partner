@@ -11,6 +11,8 @@ export interface QuoteRequest {
   endArea: string;
   expiresAt: string;
   canSendQuote: boolean;
+  /** 같은 날 예약된 다른 이사가 있는지. 이전 서버는 보내지 않는다. */
+  dayBooked?: boolean;
   customerId?: number;
   price?: number;
   message?: string;

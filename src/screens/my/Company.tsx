@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { closedDateSummary, EMPTY_SERVICE_INFO, serviceRows, upcomingClosedDates } from '../../domain/partner';
+import { serviceRows } from '../../domain/partner';
 import { useLoad } from '../../hooks/useLoad';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
@@ -20,7 +20,6 @@ export default function Company() {
   if (!data) return <Screen header={header}>{error ? <LoadError error={error} retry={reload} /> : <Loading />}</Screen>;
 
   const { profile, photo } = data;
-  const closedDates = upcomingClosedDates(profile.serviceInfo ?? EMPTY_SERVICE_INFO);
   return (
     <Screen header={header} onRefresh={refresh} refreshing={refreshing}>
       <Card>
@@ -45,8 +44,8 @@ export default function Company() {
             <Text style={[text.rowStrong, styles.edit]}>이사 규모 수정</Text>
           </Pressable>
         </View>
-        <Rows rows={[...serviceRows(profile), { label: '쉬는 날', value: closedDateSummary(closedDates) || '-' }]} />
-        <Button kind="gray" height={48} label="지역·트럭·요일 수정하기" onPress={() => navigation.navigate('ServiceInfo')} />
+        <Rows rows={serviceRows(profile)} />
+        <Button kind="gray" height={48} label="지역·트럭 수정하기" onPress={() => navigation.navigate('ServiceInfo')} />
       </Card>
       {editingScales && (
         <MovingScalesSheet key={profile.movingScales.join(',')} saved={profile.movingScales}

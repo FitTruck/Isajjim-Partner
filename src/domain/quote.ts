@@ -30,6 +30,7 @@ export function quoteBadge({ status, canSendQuote }: Pick<QuoteRequest, 'status'
 export function quoteStatus(request: QuoteRequest, now = Date.now()): Status {
   const until = deadline(parseTime(request.expiresAt), now);
   const untilText = `${until.day} ${until.time}까지`;
+  if (request.dayBooked) return { after: '그날 예약 있음' };
   switch (request.status) {
     case 'RECEIVED':
       return request.canSendQuote

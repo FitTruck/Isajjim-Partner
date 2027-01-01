@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { DAYS, MAX_TRUCKS, REGIONS, toggle, truckCountSummary, TRUCKS } from '../../domain/partner';
+import { MAX_TRUCKS, REGIONS, toggle, truckCountSummary, TRUCKS } from '../../domain/partner';
 import type { PartnerServiceInfo } from '../../types/partner';
 import { Chips, Select, Stepper } from '../../ui/Form';
 import { ConfirmSheet } from '../../ui/Sheet';
@@ -10,10 +10,6 @@ interface Props { info: PartnerServiceInfo; onChange: (info: PartnerServiceInfo)
 
 export function RegionChips({ info, onChange }: Props) {
   return <Chips options={REGIONS} selected={info.regions} onPress={region => onChange({ ...info, regions: toggle(info.regions, region) })} />;
-}
-
-export function DayChips({ info, onChange }: Props) {
-  return <Chips options={DAYS} selected={info.availableDays} onPress={day => onChange({ ...info, availableDays: toggle(info.availableDays, day) })} />;
 }
 
 export function TruckSteppers({ info, onChange }: Props) {

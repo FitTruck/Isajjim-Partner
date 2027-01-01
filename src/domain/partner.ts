@@ -1,7 +1,6 @@
 import type {
-  DayOfWeek, MovingScale, PartnerApplicationRequest, PartnerProfile, PartnerServiceInfo, Region,
+  MovingScale, PartnerApplicationRequest, PartnerProfile, PartnerServiceInfo, Region,
 } from '../types/partner';
-import { formatDay, parseDay, today, toIsoDate } from './format';
 import { SCALE_LABELS, type InfoRow } from './quote';
 
 export const REGIONS: { value: Region; label: string }[] = [
@@ -13,12 +12,6 @@ export const REGIONS: { value: Region; label: string }[] = [
   { value: 'ULSAN', label: '울산' }, { value: 'JEJU', label: '제주' },
 ];
 
-export const DAYS: { value: DayOfWeek; label: string }[] = [
-  { value: 'MONDAY', label: '월' }, { value: 'TUESDAY', label: '화' }, { value: 'WEDNESDAY', label: '수' },
-  { value: 'THURSDAY', label: '목' }, { value: 'FRIDAY', label: '금' }, { value: 'SATURDAY', label: '토' },
-  { value: 'SUNDAY', label: '일' },
-];
-
 export type TruckField = 'oneTonTruckCount' | 'twoPointFiveTonTruckCount' | 'fiveTonTruckCount';
 export const TRUCKS: { field: TruckField; label: string; short: string }[] = [
   { field: 'oneTonTruckCount', label: '1톤 트럭', short: '1톤' },
@@ -26,10 +19,9 @@ export const TRUCKS: { field: TruckField; label: string; short: string }[] = [
   { field: 'fiveTonTruckCount', label: '5톤 트럭', short: '5톤' },
 ];
 export const MAX_TRUCKS = 1000;
-export const MAX_CLOSED_DATES = 366;
 
 export const EMPTY_SERVICE_INFO: PartnerServiceInfo = {
-  regions: [], oneTonTruckCount: 0, twoPointFiveTonTruckCount: 0, fiveTonTruckCount: 0, availableDays: [], closedDates: [],
+  regions: [], oneTonTruckCount: 0, twoPointFiveTonTruckCount: 0, fiveTonTruckCount: 0,
 };
 
 export function toggle<T>(values: T[], value: T): T[] {
@@ -53,25 +45,12 @@ export function movingScaleChange(saved: MovingScale[], selected: MovingScale[])
 export const truckCountSummary = (info: PartnerServiceInfo) =>
   TRUCKS.filter(({ field }) => info[field] > 0).map(({ field, short }) => `${short} ${info[field]}대`).join(' · ');
 
-export function upcomingClosedDates(info: PartnerServiceInfo, now = Date.now()): string[] {
-  return [...info.closedDates].filter(date => parseDay(date) >= today(now)).sort();
-}
-
-export const closedDateSummary = (dates: string[], separator = ' · ') =>
-  dates.map(date => formatDay(parseDay(date))).join(separator);
-
-/** 앞으로 1년 안에서 고를 수 있는 쉬는 날. */
-export function selectableDates(now = Date.now()): string[] {
-  return Array.from({ length: MAX_CLOSED_DATES }, (_, i) => toIsoDate(today(now) + i));
-}
-
 export function serviceRows(profile: Pick<PartnerProfile, 'movingScales' | 'serviceInfo'>): InfoRow[] {
   const info = profile.serviceInfo ?? EMPTY_SERVICE_INFO;
   return [
     { label: '이사 규모', value: scaleSummary(profile.movingScales) },
     { label: '활동 지역', value: labelsOf(REGIONS, info.regions) },
     { label: '보유 트럭', value: truckCountSummary(info) || '-' },
-    { label: '가능한 요일', value: labelsOf(DAYS, info.availableDays) },
   ];
 }
 
@@ -84,10 +63,14 @@ export function applicationRows(profile: PartnerProfile): InfoRow[] {
   ];
 }
 
+/** 서버가 함께 주는 예전 항목(요일, 쉬는 날)은 되돌려 보내지 않는다. */
+export const toServiceInfoRequest = (
+  { regions, oneTonTruckCount, twoPointFiveTonTruckCount, fiveTonTruckCount }: PartnerServiceInfo,
+): PartnerServiceInfo => ({ regions, oneTonTruckCount, twoPointFiveTonTruckCount, fiveTonTruckCount });
+
 export function serviceInfoError(info: PartnerServiceInfo): string | null {
   if (!info.regions.length) return '활동 지역을 골라 주세요';
   if (TRUCKS.every(({ field }) => info[field] === 0)) return '보유 트럭을 한 대 이상 입력해 주세요';
-  if (!info.availableDays.length) return '가능한 요일을 골라 주세요';
   return null;
 }
 
@@ -159,5 +142,6 @@ export function toApplicationRequest(form: ApplicationForm): PartnerApplicationR
     businessAddress: form.businessAddress.trim(),
     contactPhone: form.contactPhone.trim(),
     introduction: form.introduction.trim() || undefined,
+    serviceInfo: toServiceInfoRequest(form.serviceInfo),
   };
 }

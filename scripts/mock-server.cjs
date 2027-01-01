@@ -50,8 +50,6 @@ function reset(app = 'APPROVED') {
               oneTonTruckCount: 2,
               twoPointFiveTonTruckCount: 1,
               fiveTonTruckCount: 1,
-              availableDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'],
-              closedDates: [day(5), day(9)],
             },
             approvalStatus: app,
             ...(app === 'REJECTED' ? { rejectionReason: '사업자등록증 사진이 흐려서 번호를 읽을 수 없어요' } : {}),
@@ -71,9 +69,9 @@ function reset(app = 'APPROVED') {
       q(3, 'SENT', { canSendQuote: true, price: 1150000, message: '포장, 사다리차가 포함된 금액이에요' }),
       q(4, 'SENT', { price: 890000, movingScale: 'SMALL', expiresAt: kst(-30) }),
       q(5, 'SELECTED', { movingDate: day(0), price: 950000 }),
-      q(6, 'SELECTED', { customerId: 22, price: 1150000 }),
+      q(6, 'SELECTED', { movingDate: day(14), customerId: 22, price: 1150000 }),
       q(7, 'SELECTED', {
-        movingDate: day(20),
+        movingDate: day(21),
         price: 1150000,
         proposedPrice: 1250000,
         proposedReason: '짐이 늘어서 트럭이 한 대 더 필요해요',
@@ -84,6 +82,8 @@ function reset(app = 'APPROVED') {
       q(11, 'DECLINED', { canSendQuote: true, customerId: undefined }),
       q(12, 'CANCELED', { price: 990000, canceledBy: 'CUSTOMER', cancelReason: '이사 날짜가 바뀌었어요' }),
       q(13, 'SELECTED', { movingDate: day(-2), price: 800000 }),
+      // 6번과 같은 날이라 견적을 보낼 수 없다.
+      q(14, 'RECEIVED', { movingDate: day(14), dayBooked: true, customerId: undefined }),
     ],
     settlements: [
       {

@@ -5,15 +5,11 @@ export type Region =
   | 'SEOUL' | 'GYEONGGI' | 'INCHEON' | 'GANGWON' | 'CHUNGBUK' | 'CHUNGNAM' | 'DAEJEON' | 'SEJONG' | 'JEONBUK'
   | 'JEONNAM' | 'GWANGJU' | 'GYEONGBUK' | 'GYEONGNAM' | 'DAEGU' | 'BUSAN' | 'ULSAN' | 'JEJU';
 
-export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
-
 export interface PartnerServiceInfo {
   regions: Region[];
   oneTonTruckCount: number;
   twoPointFiveTonTruckCount: number;
   fiveTonTruckCount: number;
-  availableDays: DayOfWeek[];
-  closedDates: string[];
 }
 
 export interface PartnerApplicationRequest {

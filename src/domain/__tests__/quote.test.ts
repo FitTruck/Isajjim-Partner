@@ -21,6 +21,7 @@ describe('요청 상태', () => {
     [{ canSendQuote: false }, '지금은 보낼 수 없음'],
     [{ status: 'SENT' }, '오늘 오후 6시까지 수정 가능'],
     [{ status: 'SENT', canSendQuote: false }, '수정 마감'],
+    [{ status: 'SENT', canSendQuote: false, dayBooked: true }, '그날 예약 있음'],
     [{ status: 'DECLINED' }, '오늘 오후 6시까지 보낼 수 있음'],
     [{ status: 'SELECTED' }, '13일 남음'],
     [{ status: 'COMPLETED', completedAt: '2026-11-10T20:00:00' }, '11월 10일 완료'],

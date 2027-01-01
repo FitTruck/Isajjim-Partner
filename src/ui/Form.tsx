@@ -33,14 +33,14 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   return <View style={styles.group}><Text style={text.label}>{label}</Text>{children}</View>;
 }
 
-interface SelectProps { label: string; value: string; placeholder: string; onPress: () => void; icon?: ReactNode }
+interface SelectProps { label: string; value: string; placeholder: string; onPress: () => void }
 
 /** 누르면 시트를 여는 입력칸. */
-export function Select({ label, value, placeholder, onPress, icon }: SelectProps) {
+export function Select({ label, value, placeholder, onPress }: SelectProps) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value || placeholder}`} onPress={onPress} style={styles.input}>
       <Text style={[text.body, styles.field, !value && { color: color.hint }]}>{value || placeholder}</Text>
-      {icon ?? <Icon name="chevron-down" />}
+      <Icon name="chevron-down" />
     </Pressable>
   );
 }
