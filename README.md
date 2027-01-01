@@ -88,3 +88,23 @@ npm run e2e -- tests/partner-application.spec.ts tests/partner-web.spec.ts
 ## 푸시 알림
 
 Firebase에 `com.isajjim.partner` 앱을 등록하고 설정 파일 두 개(`GoogleService-Info.plist`, `google-services.json`)를 이 폴더에 넣어야 푸시가 옵니다. 파일이 있으면 `app.config.js`가 자동으로 연결하며, 넣은 뒤에는 `npx expo prebuild`를 다시 실행하세요. iOS는 Firebase에 APNs 키도 등록해야 합니다. 설정 파일은 커밋하지 않습니다. 연결하지 않아도 나머지 기능은 동작합니다.
+
+## iOS 빌드와 TestFlight 배포
+
+GitHub Actions에서 두 워크플로를 각각 수동으로 실행합니다. 빌드 러너는 `xcode-27`, 배포 러너는 `macos-26-intel`입니다. 빌드는 Node.js 22로 검사한 뒤 Expo prebuild와 CocoaPods로 iOS 프로젝트를 생성합니다. 로컬 `ios/`는 커밋하지 않습니다.
+
+1. **iOS · Build**에서 브랜치와 모드를 선택합니다. 기본값 `preview`는 Firebase 설정이나 서명 없이 시뮬레이터 ZIP을 만듭니다. `release`는 `main`에서만 실행하며 서명된 IPA를 만듭니다.
+2. 앱 버전은 `app.json`의 `expo.version`입니다. 자동 빌드 번호는 GitHub 실행 번호에 1을 더한 뒤 시도 번호를 점으로 연결합니다. 예를 들어 실행 37의 첫 빌드는 `38.1`, 재시도는 `38.2`입니다. `build_number`에 양의 정수를 지정하면 재시도에도 그 값이 유지됩니다. App Store Connect에 이미 업로드한 번호라면 더 큰 번호로 새 실행을 시작하세요. 큰 번호를 수동 지정한 뒤에는 자동 번호가 이를 넘어섰는지도 확인하세요.
+3. **iOS · Deploy to TestFlight**에서 `main`을 선택하고 성공한 Release의 요약에 표시된 Run ID를 입력합니다. 산출물은 14일간 보관됩니다. 마지막 시도에 일치하는 유효한 Release 산출물이 하나일 때만 해당 ID로 다운로드하고 무결성을 검사합니다. 같은 IPA를 다시 배포해도 빌드 번호는 바뀌지 않습니다. Apple의 처리 완료 여부는 App Store Connect에서 확인합니다.
+
+PR 검사와 iOS 빌드에서 `bash scripts/mobile/check.sh`를 실행합니다. 이 검사는 모의 GitHub API 응답으로 배포 대상 검증과 빌드 번호 규칙을 확인합니다. 서명이나 실제 업로드는 하지 않습니다.
+
+### GitHub Environments
+
+| 환경 | 필요한 설정 |
+| --- | --- |
+| `mobile-preview` | 비밀값 없음 |
+| `ios-signing` | Apple Distribution 인증서와 개인 키를 포함한 P12의 `IOS_P12_BASE64`, 암호 `IOS_P12_PASSWORD`, App Store Connect 프로파일의 `IOS_PROFILE_BASE64`, 파트너 Firebase plist의 `IOS_GOOGLE_SERVICE_INFO_BASE64` |
+| `testflight` | 업로드 권한이 있는 App Store Connect API 키의 `ASC_ISSUER_ID`, `ASC_KEY_ID`, `ASC_PRIVATE_KEY`(원본 p8 텍스트) |
+
+서명과 배포 환경의 허용 브랜치를 GitHub에서도 `main`으로 제한하세요. 러너는 작업마다 격리된 환경을 사용하세요. Apple Developer와 App Store Connect의 앱 식별자는 `com.isajjim.partner`입니다. 프로파일에는 프로덕션 푸시와 Apple 로그인 권한이 필요합니다. 푸시 수신에는 Firebase의 APNs 연동도 필요합니다.
