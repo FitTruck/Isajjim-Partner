@@ -5,6 +5,7 @@ import { GlassView } from 'expo-glass-effect';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { navigationRef } from '../auth/navigationRef';
 import type { RouteName } from '../types/navigation';
+import { tabHaptic } from '../utils/haptics';
 import { Icon, type IconName } from './Icon';
 import { liquidGlass } from './liquidGlass';
 import { color } from './theme';
@@ -41,7 +42,11 @@ export function TabBar({ route }: { route: RouteName }) {
       <Pressable
         key={target} accessibilityRole="tab" accessibilityLabel={label}
         accessibilityState={{ selected: active }} aria-selected={active}
-        onPress={() => { if (!active) navigationRef.navigate(target, undefined, { pop: true }); }}
+        onPress={() => {
+          if (active) return;
+          tabHaptic();
+          navigationRef.navigate(target, undefined, { pop: true });
+        }}
         style={[styles.item, active && styles.active]}
       >
         <Icon name={icon} size={28} color={active ? color.brand : color.black} />

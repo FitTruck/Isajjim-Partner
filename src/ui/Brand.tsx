@@ -6,15 +6,15 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { color, text } from './theme';
 
+const mask = require('../../assets/brand/mark-mask.svg');
+const drawing = require('../../assets/brand/mark.svg');
 const marks = {
-  large: { width: 93.077, height: 120, drawingHeight: 122.396,
-    mask: require('../../assets/brand/mark-large-mask.svg'), drawing: require('../../assets/brand/mark-large.svg') },
-  small: { width: 24.414, height: 31.475, drawingHeight: 32.104,
-    mask: require('../../assets/brand/mark-small-mask.svg'), drawing: require('../../assets/brand/mark-small.svg') },
+  large: { width: 93.382, height: 120, drawingHeight: 122.396 },
+  small: { width: 24.494, height: 31.475, drawingHeight: 32.104 },
 };
 
 export function BrandMark({ size }: { size: keyof typeof marks }) {
-  const { width, height, drawingHeight, mask, drawing } = marks[size];
+  const { width, height, drawingHeight } = marks[size];
   const shape = { width, height };
   const content = <Image source={drawing} style={{ width, height: drawingHeight, top: (height - drawingHeight) / 2 }} />;
   if (Platform.OS === 'web') {
@@ -48,5 +48,5 @@ export function PartnerBrand() {
 
 const styles = StyleSheet.create({
   brand: { height: 64, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  line: { width: 1, height: 20, backgroundColor: '#EEE' },
+  line: { width: 1, height: 20, backgroundColor: '#D8D8D8' },
 });

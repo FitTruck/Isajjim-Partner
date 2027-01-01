@@ -52,6 +52,7 @@ const LICENSES: Record<keyof typeof dependencies, string> = {
   'expo-build-properties': 'MIT',
   'expo-font': 'MIT',
   'expo-glass-effect': 'MIT',
+  'expo-haptics': 'MIT',
   'expo-image': 'MIT',
   'expo-image-picker': 'MIT',
   'expo-linear-gradient': 'MIT',

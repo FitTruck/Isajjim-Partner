@@ -56,6 +56,9 @@ const linking: LinkingOptions<RootStackParamList> = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+// 메뉴를 바꿀 때 기본 0.5초는 답답하고 효과가 없으면 툭 끊겨 보여서 짧게 겹친다.
+const tabScreen = { animation: 'fade', animationDuration: 140 } as const;
+
 export default function App() {
   const [fontsLoaded, fontError] = useFonts(FONTS);
   useEffect(() => Platform.OS === 'web' ? undefined : setupNotificationTapHandler(), []);
@@ -81,7 +84,7 @@ export default function App() {
               <Stack.Screen name="Login" component={Login} />
               <Stack.Screen name="AuthCallback" component={AuthCallback} />
               <Stack.Screen name="Application" component={Application} />
-              <Stack.Group screenOptions={{ animation: 'none' }}>
+              <Stack.Group screenOptions={tabScreen}>
                 <Stack.Screen name="Home" component={Home} />
                 <Stack.Screen name="Requests" component={Requests} />
                 <Stack.Screen name="Schedule" component={Schedule} />
