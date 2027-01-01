@@ -51,14 +51,6 @@
             "extraMavenRepos": [
               "https://devrepo.kakao.com/nexus/content/groups/public/"
             ]
-          },
-          "ios": {
-            "extraPods": [
-              {
-                "name": "GoogleUtilities",
-                "modular_headers": true
-              }
-            ]
           }
         }
       ],
@@ -73,7 +65,7 @@
     "android": {
       "package": "com.isajjim.partner",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo.png",
+        "foregroundImage": "./assets/logo-foreground.png",
         "backgroundColor": "#FFFFFF"
       }
     }
