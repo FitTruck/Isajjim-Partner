@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { errorCode } from '../api/errors';
 import { getMyApplication, getMyProfile } from '../api/partnerApi';
 import { getQuoteRequests, getSchedule } from '../api/quoteApi';
@@ -7,10 +7,12 @@ import { formatDayWithWeekday, parseDay, toIsoDate, today } from '../domain/form
 import { quoteStatus } from '../domain/quote';
 import { useLoad } from '../hooks/useLoad';
 import type { QuoteRequest } from '../types/quote';
+import { PartnerBrand } from '../ui/Brand';
 import { Button } from '../ui/Button';
 import { Card, QuoteCard } from '../ui/Card';
 import { Icon } from '../ui/Icon';
-import { LoadError, Loading, Screen, TabHeader, useAppNavigation } from '../ui/Screen';
+import { NotificationBell } from '../ui/NotificationBell';
+import { LoadError, Loading, Screen, useAppNavigation } from '../ui/Screen';
 import { color, text } from '../ui/theme';
 import { AmountRow } from './my/AmountRow';
 import { getPendingPayout } from './my/payout';
@@ -40,15 +42,25 @@ export default function Home() {
     }
   });
   return (
-    <Screen tab header={<TabHeader title={data?.companyName ?? ''} />} onRefresh={refresh} refreshing={refreshing}>
+    <Screen tab header={<HomeHeader />} onRefresh={refresh} refreshing={refreshing}>
       {data ? (
         <>
+          <Text accessibilityRole="header" numberOfLines={1} style={text.pageTitle}>{data.companyName}</Text>
           <TodaySection moves={data.moves} />
           <RequestSection requests={data.requests} />
           <PayoutSection amount={data.payout} />
         </>
       ) : error ? <LoadError error={error} retry={reload} /> : <Loading />}
     </Screen>
+  );
+}
+
+function HomeHeader() {
+  return (
+    <View style={styles.header}>
+      <PartnerBrand />
+      <NotificationBell />
+    </View>
   );
 }
 
@@ -113,6 +125,7 @@ function PayoutSection({ amount }: { amount: number }) {
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 16 },
   title: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },
   pressed: { opacity: 0.68 },
   muted: { color: color.body },
