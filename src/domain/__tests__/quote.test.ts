@@ -21,11 +21,15 @@ describe('요청 상태', () => {
     [{ canSendQuote: false }, '지금은 보낼 수 없음'],
     [{ status: 'SENT' }, '오늘 오후 6시까지 수정 가능'],
     [{ status: 'SENT', canSendQuote: false }, '수정 마감'],
+    [{ status: 'SENT', canSendQuote: false, dayBooked: true }, '그날 예약 있음'],
+    [{ canSendQuote: false, dayClosed: true }, '쉬는 날'],
+    [{ canSendQuote: false, shortOfTrucks: true }, '트럭 부족'],
     [{ status: 'DECLINED' }, '오늘 오후 6시까지 보낼 수 있음'],
     [{ status: 'SELECTED' }, '13일 남음'],
     [{ status: 'COMPLETED', completedAt: '2026-11-10T20:00:00' }, '11월 10일 완료'],
     [{ status: 'CLOSED' }, '11월 11일 마감'],
     [{ status: 'CANCELED', canceledBy: 'PARTNER' }, '업체가 취소'],
+    [{ status: 'CANCELED', canceledBy: 'SYSTEM' }, '결제 기한이 지나 취소'],
   ])('%j', (over, expected) => { expect(text(over)).toBe(expected); });
 
   it('금액이 없는 마감 요청은 이사 규모를 보여준다', () => {
@@ -65,6 +69,15 @@ describe('예약된 이사', () => {
     expect(moveView({ request: today, payment: unpaid }, false, now).notice)
       .toEqual(['이사가 끝나면 고객에게 완료를 요청해 주세요']);
     expect(view(today).notice).toContain('고객이 확인하면 3영업일 안에 입금돼요');
+  });
+
+  it('결제를 마친 이사만 자동 완료를 안내하고, 고객이 문제를 알리면 그 사실을 알린다', () => {
+    const today = { movingDate: '2026-11-11' };
+    const unpaid = { ...payment, paidAmount: 0, unpaidAmount: 1150000 };
+    expect(view(today, true).notice).toContain('3일 동안 답이 없으면 자동으로 완료돼요');
+    expect(moveView({ request: request({ status: 'SELECTED', ...today }), payment: unpaid }, true, now).notice)
+      .toContain('고객이 이사 완료를 누르면 알림으로 알려드려요');
+    expect(view({ ...today, issueReportedAt: '2026-11-11T09:00:00' }, true).notice).toContain('고객이 이사에 문제가 있다고 알렸어요');
   });
 
   it('금액 변경을 기다릴 때도 앱 결제 금액이 있어야 정산을 안내한다', () => {

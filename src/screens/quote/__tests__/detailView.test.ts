@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { parseTime } from '../../../domain/format';
 import type { QuoteDetail, QuoteRequest } from '../../../types/quote';
-import { closedReason, detailView } from '../detailView';
+import { closedReason, detailView, sheetText } from '../detailView';
 import { quoteRequest } from '../testFixture';
 
 const now = parseTime('2026-11-11T10:00:00');
@@ -28,6 +28,29 @@ describe('상태마다 할 수 있는 일', () => {
     expect(actions(over)).toEqual(expected);
   });
 
+  it.each(['RECEIVED', 'DECLINED', 'SENT'] as const)('같은 날 예약된 이사가 있으면 그 까닭을 알린다 (%s)', status => {
+    expect(view({ status, canSendQuote: false, dayBooked: true }).notice).toContain('그날 이미 예약된 이사가 있어요');
+  });
+
+  it('쉬는 날이면 그 까닭과 다시 보내는 방법을 알린다', () => {
+    const closed = { canSendQuote: false, dayClosed: true };
+    expect(view(closed).notice).toEqual(['쉬는 날로 정한 날이에요', '쉬는 날을 바꾸면 견적을 보낼 수 있어요']);
+    expect(view({ ...closed, status: 'SENT' }).notice).toContain('고객도 지금은 이 견적을 고를 수 없어요');
+    expect(sheetText('withdraw', quoteRequest(closed), now).lines.at(-1)).toMatch(/^쉬는 날을 바꾸고/);
+  });
+
+  it('트럭이 부족하면 그 까닭과 다시 보내는 방법을 알린다', () => {
+    const short = { canSendQuote: false, shortOfTrucks: true };
+    expect(view(short).notice).toEqual(['이 이사에 필요한 트럭이 부족해요', '보유 트럭을 고치면 견적을 보낼 수 있어요']);
+    expect(view({ ...short, status: 'SENT' }).notice).toContain('고객도 지금은 이 견적을 고를 수 없어요');
+    expect(sheetText('withdraw', quoteRequest(short), now).lines.at(-1)).toMatch(/^보유 트럭을 고치고/);
+  });
+
+  it.each(['dayClosed', 'shortOfTrucks'])('기한이 지난 요청에는 다시 보낼 수 있다고 적지 않는다 (%s)', reason => {
+    expect(view({ canSendQuote: false, [reason]: true, expiresAt: '2026-11-11T09:00:00' }).notice)
+      .toEqual(['견적을 보낼 수 있는 기한이 지났어요']);
+  });
+
   it('보낼 수 있을 때는 안내 없이 기한만 적는다', () => {
     expect(view({}).notice).toEqual([]);
     expect(view({}).status).toBe('오늘 오후 6시까지');
@@ -47,7 +70,7 @@ describe('상태마다 할 수 있는 일', () => {
   it('완료된 이사는 앱 결제 금액이 있을 때만 정산 내역을 안내한다', () => {
     const completed = detail({ status: 'COMPLETED', price: 1150000 });
     const payment = { paidAmount: 0, unpaidAmount: 1150000, refundAmount: 0, confirming: false };
-    expect(detailView({ ...completed, payment }, false, now).notice).toEqual(['고객이 이사 완료를 확인했어요']);
+    expect(detailView({ ...completed, payment }, false, now).notice).toEqual(['이사가 완료됐어요']);
     const paid = { ...payment, paidAmount: 1150000, unpaidAmount: 0 };
     expect(detailView({ ...completed, payment: paid }, false, now).notice).toContain('입금 날짜는 정산 내역에서 볼 수 있어요');
   });
@@ -75,5 +98,23 @@ describe('견적을 보낼 수 없는 까닭', () => {
 
   it('넘긴 요청이 그사이 마감되면 마감으로 알린다', () => {
     expect(first({ status: 'DECLINED' }, {})).toBe('요청이 마감됐어요');
+  });
+});
+
+describe('확인 시트', () => {
+  const lastLine = (action: 'decline' | 'withdraw', over: Partial<QuoteRequest>) =>
+    sheetText(action, quoteRequest(over), now).lines.at(-1);
+  const booked = { canSendQuote: false, dayBooked: true };
+  const expired = { canSendQuote: false, expiresAt: '2026-11-11T09:00:00' };
+
+  it.each(['decline', 'withdraw'] as const)('%s: 다시 보낼 수 있는 조건을 사실대로 적는다', action => {
+    expect(lastLine(action, {})).toMatch(/^기한 안에는 다시/);
+    expect(lastLine(action, booked)).toBe('그날 예약이 취소되고 견적 자리가 남아 있으면 기한 안에 다시 보낼 수 있어요');
+    expect(lastLine(action, { ...expired, dayBooked: true })).toBe(lastLine(action, expired));
+  });
+
+  it('기한이 지났으면 다시 보낼 수 있다고 적지 않는다', () => {
+    expect(lastLine('decline', expired)).toBe('고객에게는 알리지 않아요');
+    expect(lastLine('withdraw', expired)).toBe('기한이 지나서 거두면 다시 보낼 수 없어요');
   });
 });

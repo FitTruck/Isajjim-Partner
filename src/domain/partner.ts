@@ -1,5 +1,5 @@
 import type {
-  DayOfWeek, MovingScale, PartnerApplicationRequest, PartnerProfile, PartnerServiceInfo, Region,
+  DayOfWeek, MovingScale, PartnerApplicationRequest, PartnerProfile, PartnerServiceInfo, PartnerServiceInfoRequest, Region,
 } from '../types/partner';
 import { formatDay, parseDay, today, toIsoDate } from './format';
 import { SCALE_LABELS, type InfoRow } from './quote';
@@ -26,10 +26,11 @@ export const TRUCKS: { field: TruckField; label: string; short: string }[] = [
   { field: 'fiveTonTruckCount', label: '5톤 트럭', short: '5톤' },
 ];
 export const MAX_TRUCKS = 1000;
-export const MAX_CLOSED_DATES = 366;
+const MAX_CLOSED_DATES = 366;
 
 export const EMPTY_SERVICE_INFO: PartnerServiceInfo = {
-  regions: [], oneTonTruckCount: 0, twoPointFiveTonTruckCount: 0, fiveTonTruckCount: 0, availableDays: [], closedDates: [],
+  regions: [], oneTonTruckCount: 0, twoPointFiveTonTruckCount: 0, fiveTonTruckCount: 0,
+  availableDays: DAYS.map(({ value }) => value), closedDates: [],
 };
 
 export function toggle<T>(values: T[], value: T): T[] {
@@ -53,16 +54,24 @@ export function movingScaleChange(saved: MovingScale[], selected: MovingScale[])
 export const truckCountSummary = (info: PartnerServiceInfo) =>
   TRUCKS.filter(({ field }) => info[field] > 0).map(({ field, short }) => `${short} ${info[field]}대`).join(' · ');
 
-export function upcomingClosedDates(info: PartnerServiceInfo, now = Date.now()): string[] {
-  return [...info.closedDates].filter(date => parseDay(date) >= today(now)).sort();
+/** 매주 쉬는 요일. 서버에는 이사하는 요일로 저장한다. */
+export const weeklyDaysOff = ({ availableDays }: Pick<PartnerServiceInfo, 'availableDays'>): DayOfWeek[] =>
+  DAYS.map(({ value }) => value).filter(day => !availableDays.includes(day));
+
+export const isWeeklyDayOff = (info: PartnerServiceInfo, date: string): boolean =>
+  // 1970-01-01은 목요일이고 DAYS는 월요일부터 시작한다.
+  weeklyDaysOff(info).includes(DAYS[(parseDay(date) + 3) % 7].value);
+
+export function upcomingClosedDates({ closedDates }: PartnerServiceInfo, now = Date.now()): string[] {
+  return closedDates.filter(date => parseDay(date) >= today(now)).sort();
 }
 
-export const closedDateSummary = (dates: string[], separator = ' · ') =>
-  dates.map(date => formatDay(parseDay(date))).join(separator);
+export const closedDateSummary = (dates: string[]) => dates.map(date => formatDay(parseDay(date))).join(' · ');
 
-/** 앞으로 1년 안에서 고를 수 있는 쉬는 날. */
+/** 오늘부터 1년 안에서 고를 수 있는 임시 휴무일. */
+/** 오늘은 이미 이사를 마쳤을 수 있어 내일부터 고른다. */
 export function selectableDates(now = Date.now()): string[] {
-  return Array.from({ length: MAX_CLOSED_DATES }, (_, i) => toIsoDate(today(now) + i));
+  return Array.from({ length: MAX_CLOSED_DATES }, (_, i) => toIsoDate(today(now) + 1 + i));
 }
 
 export function serviceRows(profile: Pick<PartnerProfile, 'movingScales' | 'serviceInfo'>): InfoRow[] {
@@ -71,7 +80,7 @@ export function serviceRows(profile: Pick<PartnerProfile, 'movingScales' | 'serv
     { label: '이사 규모', value: scaleSummary(profile.movingScales) },
     { label: '활동 지역', value: labelsOf(REGIONS, info.regions) },
     { label: '보유 트럭', value: truckCountSummary(info) || '-' },
-    { label: '가능한 요일', value: labelsOf(DAYS, info.availableDays) },
+    { label: '매주 쉬는 요일', value: labelsOf(DAYS, weeklyDaysOff(info)) },
   ];
 }
 
@@ -84,10 +93,15 @@ export function applicationRows(profile: PartnerProfile): InfoRow[] {
   ];
 }
 
+/** 임시 휴무일은 다른 화면에서 바꾸므로 보내지 않는다. */
+export const toServiceInfoRequest = (
+  { regions, oneTonTruckCount, twoPointFiveTonTruckCount, fiveTonTruckCount, availableDays }: PartnerServiceInfo,
+): PartnerServiceInfoRequest => ({ regions, oneTonTruckCount, twoPointFiveTonTruckCount, fiveTonTruckCount, availableDays });
+
 export function serviceInfoError(info: PartnerServiceInfo): string | null {
   if (!info.regions.length) return '활동 지역을 골라 주세요';
   if (TRUCKS.every(({ field }) => info[field] === 0)) return '보유 트럭을 한 대 이상 입력해 주세요';
-  if (!info.availableDays.length) return '가능한 요일을 골라 주세요';
+  if (!info.availableDays.length) return '이사하는 요일이 하루는 있어야 해요';
   return null;
 }
 
@@ -159,5 +173,6 @@ export function toApplicationRequest(form: ApplicationForm): PartnerApplicationR
     businessAddress: form.businessAddress.trim(),
     contactPhone: form.contactPhone.trim(),
     introduction: form.introduction.trim() || undefined,
+    serviceInfo: toServiceInfoRequest(form.serviceInfo),
   };
 }

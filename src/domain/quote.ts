@@ -13,7 +13,7 @@ export const MAX_PRICE = 100_000_000;
 export const MAX_MESSAGE = 2000;
 export const MAX_REASON = 500;
 
-const CANCELED_BY = { CUSTOMER: '고객이 취소', PARTNER: '업체가 취소', ADMIN: '관리자가 취소' };
+const CANCELED_BY = { CUSTOMER: '고객이 취소', PARTNER: '업체가 취소', ADMIN: '관리자가 취소', SYSTEM: '결제 기한이 지나 취소' };
 
 export function quoteBadge({ status, canSendQuote }: Pick<QuoteRequest, 'status' | 'canSendQuote'>): Badge {
   switch (status) {
@@ -30,6 +30,9 @@ export function quoteBadge({ status, canSendQuote }: Pick<QuoteRequest, 'status'
 export function quoteStatus(request: QuoteRequest, now = Date.now()): Status {
   const until = deadline(parseTime(request.expiresAt), now);
   const untilText = `${until.day} ${until.time}까지`;
+  if (request.dayBooked) return { after: '그날 예약 있음' };
+  if (request.dayClosed) return { after: '쉬는 날' };
+  if (request.shortOfTrucks) return { after: '트럭 부족' };
   switch (request.status) {
     case 'RECEIVED':
       return request.canSendQuote
@@ -71,6 +74,14 @@ export function withSettlementNotice(payment: PaymentSummary | undefined, messag
   return payment && payment.paidAmount > 0 ? [message, settlement] : [message];
 }
 
+/** 고객에게 완료를 요청했거나 고객이 문제를 알린 이사의 안내. 둘 다 아니면 null. */
+function progressNotice({ request, payment }: QuoteDetail, completionRequested: boolean): string[] | null {
+  if (request.issueReportedAt) return ['고객이 이사에 문제가 있다고 알렸어요', '관리자가 확인하는 동안 자동으로 완료되지 않아요'];
+  if (!completionRequested) return null;
+  const paid = !!payment && payment.paidAmount > 0 && payment.unpaidAmount === 0;
+  return ['고객에게 완료를 요청했어요', paid ? '3일 동안 답이 없으면 자동으로 완료돼요' : '고객이 이사 완료를 누르면 알림으로 알려드려요'];
+}
+
 export interface MoveView {
   status: string;
   notice: string[];
@@ -86,11 +97,10 @@ export function moveView(detail: QuoteDetail, completionRequested: boolean, now 
   if (day <= today(now)) {
     return {
       status: daysLeft(day, now),
-      notice: proposal
-        ? withSettlementNotice(payment, proposal, '고객이 동의하기 전에 이사를 완료하면 기존 금액으로 정산돼요')
-        : completionRequested
-          ? ['고객에게 완료를 요청했어요', '고객이 이사 완료를 누르면 알림으로 알려드려요']
-          : withSettlementNotice(payment, '이사가 끝나면 고객에게 완료를 요청해 주세요', '고객이 확인하면 3영업일 안에 입금돼요'),
+      notice: proposal && !request.issueReportedAt
+        ? withSettlementNotice(payment, proposal, request.proposedPrice! < (request.price ?? 0)
+          ? '고객이 답하지 않아 자동으로 완료되면 내린 금액으로 정산돼요' : '고객이 동의하기 전에 이사를 완료하면 기존 금액으로 정산돼요')
+        : progressNotice(detail, completionRequested) ?? withSettlementNotice(payment, '이사가 끝나면 고객에게 완료를 요청해 주세요', '고객이 확인하면 3영업일 안에 입금돼요'),
       priceChangeLabel,
       completionLabel: completionRequested ? '한 번 더 요청하기' : '이사 완료 요청하기',
     };

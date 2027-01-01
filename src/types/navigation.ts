@@ -24,6 +24,7 @@ export type RootStackParamList = {
 
   Company: undefined;
   ServiceInfo: undefined;
+  ClosedDates: undefined;
   Settlements: undefined;
   SettlementDetail: { settlementId: number; quoteRequestId?: never } | { quoteRequestId: number; settlementId?: never };
   SettlementAccount: undefined;

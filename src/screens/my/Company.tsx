@@ -45,8 +45,9 @@ export default function Company() {
             <Text style={[text.rowStrong, styles.edit]}>이사 규모 수정</Text>
           </Pressable>
         </View>
-        <Rows rows={[...serviceRows(profile), { label: '쉬는 날', value: closedDateSummary(closedDates) || '-' }]} />
-        <Button kind="gray" height={48} label="지역·트럭·요일 수정하기" onPress={() => navigation.navigate('ServiceInfo')} />
+        <Rows rows={[...serviceRows(profile), { label: '임시 휴무일', value: closedDateSummary(closedDates) || '-' }]} />
+        <Button kind="gray" height={48} label="지역·트럭·쉬는 요일 수정하기" onPress={() => navigation.navigate('ServiceInfo')} />
+        <Button kind="gray" height={48} label="임시 휴무일 정하기" onPress={() => navigation.navigate('ClosedDates')} />
       </Card>
       {editingScales && (
         <MovingScalesSheet key={profile.movingScales.join(',')} saved={profile.movingScales}
