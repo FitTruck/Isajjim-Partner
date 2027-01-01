@@ -86,3 +86,7 @@ done
 if build_number 37 0 '' >/dev/null 2>&1; then exit 1; fi
 if build_number 2100000000 1 '' >/dev/null 2>&1; then exit 1; fi
 echo "iOS release artifact and build number checks passed"
+
+if [[ "$OSTYPE" == darwin* ]]; then
+  bash scripts/mobile/check-ios-entitlements.sh
+fi
