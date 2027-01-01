@@ -83,7 +83,7 @@ function reset(app = 'APPROVED') {
       q(10, 'CLOSED', { customerId: undefined, price: 890000 }),
       q(11, 'DECLINED', { canSendQuote: true, customerId: undefined }),
       q(12, 'CANCELED', { price: 990000, canceledBy: 'CUSTOMER', cancelReason: '이사 날짜가 바뀌었어요' }),
-      q(13, 'SELECTED', { movingDate: day(-2), price: 800000 }),
+      q(13, 'SELECTED', { movingDate: day(-2), price: 800000, issueReportedAt: kst(-60) }),
       // 6번과 같은 날이라 견적을 보낼 수 없다.
       q(14, 'RECEIVED', { movingDate: day(14), dayBooked: true, customerId: undefined }),
       // 쉬는 날이라 견적을 보낼 수 없다.

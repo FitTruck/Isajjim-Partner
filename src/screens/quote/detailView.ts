@@ -96,10 +96,10 @@ function requestView(detail: QuoteDetail, now: number): Pick<DetailView, 'title'
     case 'COMPLETED':
       return {
         title: '이사 상세',
-        notice: withSettlementNotice(detail.payment, '고객이 이사 완료를 확인했어요', '입금 날짜는 정산 내역에서 볼 수 있어요'),
+        notice: withSettlementNotice(detail.payment, '이사가 완료됐어요', '입금 날짜는 정산 내역에서 볼 수 있어요'),
         buttons: [],
       };
-    case 'CANCELED': return { title: '이사 상세', notice: ['예약이 취소됐어요', '고객이 낸 돈은 모두 환불돼요'], buttons: [] };
+    case 'CANCELED': return { title: '이사 상세', notice: ['예약이 취소됐어요', request.canceledBy === 'SYSTEM' ? '그날 다른 이사를 받을 수 있어요' : '고객이 낸 돈은 모두 환불돼요'], buttons: [] };
     default: return { title: '견적 요청 상세', notice, buttons: [] };
   }
 }

@@ -70,7 +70,7 @@ describe('상태마다 할 수 있는 일', () => {
   it('완료된 이사는 앱 결제 금액이 있을 때만 정산 내역을 안내한다', () => {
     const completed = detail({ status: 'COMPLETED', price: 1150000 });
     const payment = { paidAmount: 0, unpaidAmount: 1150000, refundAmount: 0, confirming: false };
-    expect(detailView({ ...completed, payment }, false, now).notice).toEqual(['고객이 이사 완료를 확인했어요']);
+    expect(detailView({ ...completed, payment }, false, now).notice).toEqual(['이사가 완료됐어요']);
     const paid = { ...payment, paidAmount: 1150000, unpaidAmount: 0 };
     expect(detailView({ ...completed, payment: paid }, false, now).notice).toContain('입금 날짜는 정산 내역에서 볼 수 있어요');
   });
