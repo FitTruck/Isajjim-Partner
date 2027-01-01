@@ -1,5 +1,5 @@
 import api from './axiosInstance';
-import type { MovingScale, PartnerApplicationRequest, PartnerProfile, PartnerServiceInfo } from '../types/partner';
+import type { MovingScale, PartnerApplicationRequest, PartnerProfile, PartnerServiceInfoRequest } from '../types/partner';
 import type { Settlement, SettlementAccount, SettlementStatus } from '../types/settlement';
 import type { Page } from '../types/quote';
 import { errorCode } from './errors';
@@ -33,7 +33,7 @@ export async function deleteApplication(): Promise<void> {
   await api.delete(`${APPLICATION}/me`);
 }
 
-export async function updateServiceInfo(body: PartnerServiceInfo): Promise<void> {
+export async function updateServiceInfo(body: PartnerServiceInfoRequest): Promise<void> {
   await api.put('/api/v1/partner/service-info', body);
 }
 

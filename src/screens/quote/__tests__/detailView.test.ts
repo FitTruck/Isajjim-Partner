@@ -32,6 +32,25 @@ describe('상태마다 할 수 있는 일', () => {
     expect(view({ status, canSendQuote: false, dayBooked: true }).notice).toContain('그날 이미 예약된 이사가 있어요');
   });
 
+  it('쉬는 날이면 그 까닭과 다시 보내는 방법을 알린다', () => {
+    const closed = { canSendQuote: false, dayClosed: true };
+    expect(view(closed).notice).toEqual(['쉬는 날로 정한 날이에요', '쉬는 날을 바꾸면 견적을 보낼 수 있어요']);
+    expect(view({ ...closed, status: 'SENT' }).notice).toContain('고객도 지금은 이 견적을 고를 수 없어요');
+    expect(sheetText('withdraw', quoteRequest(closed), now).lines.at(-1)).toMatch(/^쉬는 날을 바꾸고/);
+  });
+
+  it('트럭이 부족하면 그 까닭과 다시 보내는 방법을 알린다', () => {
+    const short = { canSendQuote: false, shortOfTrucks: true };
+    expect(view(short).notice).toEqual(['이 이사에 필요한 트럭이 부족해요', '보유 트럭을 고치면 견적을 보낼 수 있어요']);
+    expect(view({ ...short, status: 'SENT' }).notice).toContain('고객도 지금은 이 견적을 고를 수 없어요');
+    expect(sheetText('withdraw', quoteRequest(short), now).lines.at(-1)).toMatch(/^보유 트럭을 고치고/);
+  });
+
+  it.each(['dayClosed', 'shortOfTrucks'])('기한이 지난 요청에는 다시 보낼 수 있다고 적지 않는다 (%s)', reason => {
+    expect(view({ canSendQuote: false, [reason]: true, expiresAt: '2026-11-11T09:00:00' }).notice)
+      .toEqual(['견적을 보낼 수 있는 기한이 지났어요']);
+  });
+
   it('보낼 수 있을 때는 안내 없이 기한만 적는다', () => {
     expect(view({}).notice).toEqual([]);
     expect(view({}).status).toBe('오늘 오후 6시까지');

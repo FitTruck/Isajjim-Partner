@@ -50,6 +50,8 @@ function reset(app = 'APPROVED') {
               oneTonTruckCount: 2,
               twoPointFiveTonTruckCount: 1,
               fiveTonTruckCount: 1,
+              availableDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'],
+              closedDates: [day(5)],
             },
             approvalStatus: app,
             ...(app === 'REJECTED' ? { rejectionReason: '사업자등록증 사진이 흐려서 번호를 읽을 수 없어요' } : {}),
@@ -84,6 +86,8 @@ function reset(app = 'APPROVED') {
       q(13, 'SELECTED', { movingDate: day(-2), price: 800000 }),
       // 6번과 같은 날이라 견적을 보낼 수 없다.
       q(14, 'RECEIVED', { movingDate: day(14), dayBooked: true, customerId: undefined }),
+      // 쉬는 날이라 견적을 보낼 수 없다.
+      q(15, 'RECEIVED', { movingDate: day(5), dayClosed: true, customerId: undefined }),
     ],
     settlements: [
       {
@@ -300,7 +304,7 @@ function route(method, path, params, body) {
       return state.profile ?? fail('PARTNER-001', '신청 내역이 없습니다.', 404);
     case 'POST partner-applications':
     case 'PATCH partner-applications/me':
-      state.profile = { ...body, id: 3, userId: 7, approvalStatus: 'PENDING', createdDate: kst() };
+      state.profile = { ...body, serviceInfo: { closedDates: [], ...body.serviceInfo }, id: 3, userId: 7, approvalStatus: 'PENDING', createdDate: kst() };
       return state.profile;
     case 'DELETE partner-applications/me':
       state.profile = null;
@@ -313,7 +317,10 @@ function route(method, path, params, body) {
       state.profile.movingScales = body.movingScales;
       return state.profile;
     case 'PUT partner/service-info':
-      state.profile.serviceInfo = body;
+      if (body.closedDates?.some(date => state.quotes.some(q => q.status === 'SELECTED' && q.movingDate === date))) {
+        fail('PARTNER-006', '예약된 이사가 있는 날은 쉬는 날로 지정할 수 없습니다.', 409);
+      }
+      state.profile.serviceInfo = { ...state.profile.serviceInfo, ...body };
       return state.profile;
     case 'GET partner/quote-requests':
       return paginate(state.empty ? [] : state.quotes.filter(q => q.status === status).reverse(), params);

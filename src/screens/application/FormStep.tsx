@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { Field, Input } from '../../ui/Form';
 import { Screen } from '../../ui/Screen';
 import { text } from '../../ui/theme';
-import { RegionChips, TruckSelect } from '../my/ServiceFields';
+import { DaysOffChips, RegionChips, TruckSelect } from '../my/ServiceFields';
 import { SubmitButton } from '../my/SubmitButton';
 import { Heading } from './Heading';
 import { LicensePhoto } from './LicensePhoto';
@@ -56,6 +56,7 @@ export function FormStep({ form, onChange, onSubmit, onBack, busy }: Props) {
         <Text accessibilityRole="header" style={text.section}>이사 정보</Text>
         <Field label="어느 지역에서 활동하나요?"><RegionChips {...service} /></Field>
         <Field label="어떤 트럭을 몇 대 갖고 있나요?"><TruckSelect {...service} /></Field>
+        <Field label="[선택] 매주 쉬는 요일이 있나요?"><DaysOffChips {...service} /></Field>
         <Field label="[선택] 업체를 소개해 주세요">
           <Input label="업체 소개" placeholder="예) 포장이사 경력 10년이에요" value={form.introduction} multiline maxLength={MAX_INTRODUCTION}
             onChangeText={introduction => onChange({ introduction })} />

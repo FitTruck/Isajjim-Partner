@@ -13,6 +13,10 @@ export interface QuoteRequest {
   canSendQuote: boolean;
   /** 같은 날 예약된 다른 이사가 있는지. 이전 서버는 보내지 않는다. */
   dayBooked?: boolean;
+  /** 그날이 쉬는 날인지. 이전 서버는 보내지 않는다. */
+  dayClosed?: boolean;
+  /** 이 이사에 필요한 트럭이 부족한지. 이전 서버는 보내지 않는다. */
+  shortOfTrucks?: boolean;
   customerId?: number;
   price?: number;
   message?: string;
