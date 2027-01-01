@@ -32,7 +32,7 @@ else
   codesign --verify --strict "${apps[0]}"
   [[ "$(plutil -extract BUNDLE_ID raw "${apps[0]}/GoogleService-Info.plist")" == "$bundle_id" ]] ||
     { echo "Missing or mismatched Firebase configuration in IPA" >&2; exit 1; }
-  codesign -d --entitlements - "${apps[0]}" > "$tmp/signed.plist"
+  codesign -d --entitlements - --xml "${apps[0]}" > "$tmp/signed.plist"
   read_info() { /usr/libexec/PlistBuddy -c "Print :$1" "${apps[0]}/Info.plist"; }
   read_entitlement() { /usr/libexec/PlistBuddy -c "Print :$1" "$tmp/signed.plist"; }
   if [[ "$(read_info CFBundleIdentifier)" != "$bundle_id" ||
