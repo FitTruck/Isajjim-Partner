@@ -97,6 +97,8 @@ GitHub Actions에서 두 워크플로를 각각 수동으로 실행합니다. �
 2. 앱 버전은 `app.json`의 `expo.version`입니다. 자동 빌드 번호는 GitHub 실행 번호에 1을 더한 뒤 시도 번호를 점으로 연결합니다. 예를 들어 실행 37의 첫 빌드는 `38.1`, 재시도는 `38.2`입니다. `build_number`에 양의 정수를 지정하면 재시도에도 그 값이 유지됩니다. App Store Connect에 이미 업로드한 번호라면 더 큰 번호로 새 실행을 시작하세요. 큰 번호를 수동 지정한 뒤에는 자동 번호가 이를 넘어섰는지도 확인하세요.
 3. **iOS · Deploy to TestFlight**에서 `main`을 선택하고 성공한 Release의 요약에 표시된 Run ID를 입력합니다. 산출물은 14일간 보관됩니다. 마지막 시도에 일치하는 유효한 Release 산출물이 하나일 때만 해당 ID로 다운로드하고 무결성을 검사합니다. 같은 IPA를 다시 배포해도 빌드 번호는 바뀌지 않습니다. Apple의 처리 완료 여부는 App Store Connect에서 확인합니다.
 
+CocoaPods와 네이티브 컴파일 결과는 GitHub 캐시에 저장해 다시 씁니다. 네이티브 패키지나 Xcode가 바뀐 뒤 첫 빌드와, 캐시가 지워진 뒤 첫 빌드는 더 오래 걸립니다. 캐시가 의심되면 저장소의 Actions > Caches에서 `ios-`로 시작하는 항목을 지우고 다시 빌드하세요.
+
 PR 검사와 iOS 빌드에서 `bash scripts/mobile/check.sh`를 실행합니다. 이 검사는 모의 GitHub API 응답으로 배포 대상 검증과 빌드 번호 규칙을 확인합니다. 서명이나 실제 업로드는 하지 않습니다.
 
 ### GitHub Environments
