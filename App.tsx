@@ -32,6 +32,7 @@ import ChatReport from './src/screens/chat/ChatReport';
 import Notifications from './src/screens/Notifications';
 import My from './src/screens/my/My';
 import Company from './src/screens/my/Company';
+import ClosedDates from './src/screens/my/ClosedDates';
 import ServiceInfo from './src/screens/my/ServiceInfo';
 import Settlements from './src/screens/my/Settlements';
 import SettlementDetail from './src/screens/my/SettlementDetail';
@@ -102,6 +103,7 @@ export default function App() {
               <Stack.Screen name="Notifications" component={Notifications} />
               <Stack.Screen name="Company" component={Company} />
               <Stack.Screen name="ServiceInfo" component={ServiceInfo} />
+              <Stack.Screen name="ClosedDates" component={ClosedDates} />
               <Stack.Screen name="Settlements" component={Settlements} />
               <Stack.Screen name="SettlementDetail" component={SettlementDetail} />
               <Stack.Screen name="SettlementAccount" component={SettlementAccount} />

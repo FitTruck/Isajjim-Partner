@@ -51,7 +51,7 @@ function reset(app = 'APPROVED') {
               twoPointFiveTonTruckCount: 1,
               fiveTonTruckCount: 1,
               availableDays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'],
-              closedDates: [day(5), day(9)],
+              closedDates: [day(5)],
             },
             approvalStatus: app,
             ...(app === 'REJECTED' ? { rejectionReason: '사업자등록증 사진이 흐려서 번호를 읽을 수 없어요' } : {}),
@@ -71,9 +71,9 @@ function reset(app = 'APPROVED') {
       q(3, 'SENT', { canSendQuote: true, price: 1150000, message: '포장, 사다리차가 포함된 금액이에요' }),
       q(4, 'SENT', { price: 890000, movingScale: 'SMALL', expiresAt: kst(-30) }),
       q(5, 'SELECTED', { movingDate: day(0), price: 950000 }),
-      q(6, 'SELECTED', { customerId: 22, price: 1150000 }),
+      q(6, 'SELECTED', { movingDate: day(14), customerId: 22, price: 1150000 }),
       q(7, 'SELECTED', {
-        movingDate: day(20),
+        movingDate: day(21),
         price: 1150000,
         proposedPrice: 1250000,
         proposedReason: '짐이 늘어서 트럭이 한 대 더 필요해요',
@@ -84,6 +84,10 @@ function reset(app = 'APPROVED') {
       q(11, 'DECLINED', { canSendQuote: true, customerId: undefined }),
       q(12, 'CANCELED', { price: 990000, canceledBy: 'CUSTOMER', cancelReason: '이사 날짜가 바뀌었어요' }),
       q(13, 'SELECTED', { movingDate: day(-2), price: 800000 }),
+      // 6번과 같은 날이라 견적을 보낼 수 없다.
+      q(14, 'RECEIVED', { movingDate: day(14), dayBooked: true, customerId: undefined }),
+      // 쉬는 날이라 견적을 보낼 수 없다.
+      q(15, 'RECEIVED', { movingDate: day(5), dayClosed: true, customerId: undefined }),
     ],
     settlements: [
       {
@@ -300,7 +304,7 @@ function route(method, path, params, body) {
       return state.profile ?? fail('PARTNER-001', '신청 내역이 없습니다.', 404);
     case 'POST partner-applications':
     case 'PATCH partner-applications/me':
-      state.profile = { ...body, id: 3, userId: 7, approvalStatus: 'PENDING', createdDate: kst() };
+      state.profile = { ...body, serviceInfo: { closedDates: [], ...body.serviceInfo }, id: 3, userId: 7, approvalStatus: 'PENDING', createdDate: kst() };
       return state.profile;
     case 'DELETE partner-applications/me':
       state.profile = null;
@@ -313,7 +317,10 @@ function route(method, path, params, body) {
       state.profile.movingScales = body.movingScales;
       return state.profile;
     case 'PUT partner/service-info':
-      state.profile.serviceInfo = body;
+      if (body.closedDates?.some(date => state.quotes.some(q => q.status === 'SELECTED' && q.movingDate === date))) {
+        fail('PARTNER-006', '예약된 이사가 있는 날은 쉬는 날로 지정할 수 없습니다.', 409);
+      }
+      state.profile.serviceInfo = { ...state.profile.serviceInfo, ...body };
       return state.profile;
     case 'GET partner/quote-requests':
       return paginate(state.empty ? [] : state.quotes.filter(q => q.status === status).reverse(), params);

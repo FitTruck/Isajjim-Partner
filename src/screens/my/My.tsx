@@ -25,6 +25,7 @@ export default function My() {
       <View style={styles.sections}>
         <ProfileCard company={company} />
         <Menu title="업체 관리" items={[
+          { icon: 'prohibited', title: '임시 휴무일', description: '견적 요청을 받지 않을 날을 골라요', onPress: () => navigation.navigate('ClosedDates') },
           { icon: 'bell-small', title: '알림 설정', description: '견적 요청, 채팅, 정산 알림을 관리해요', onPress: () => navigation.navigate('NotificationSettings') },
           { icon: 'receipt', title: '정산 내역', description: '입금 예정 금액과 지난 정산을 확인해요', onPress: () => navigation.navigate('Settlements') },
           { icon: 'receipt', title: '정산 계좌', description: '입금받을 계좌를 등록하고 바꿔요', onPress: () => navigation.navigate('SettlementAccount') },

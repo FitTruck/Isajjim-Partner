@@ -16,10 +16,18 @@ export interface DetailView {
 
 const CLOSED = ['요청이 마감됐어요', '고객이 다른 업체를 골랐거나 요청을 취소했어요'];
 
-export const isExpired = ({ expiresAt }: QuoteRequest, now = Date.now()): boolean => parseTime(expiresAt) <= now;
+const isExpired = ({ expiresAt }: QuoteRequest, now = Date.now()): boolean => parseTime(expiresAt) <= now;
 
 /** 견적을 보내거나 고칠 수 없는 까닭. 서버는 되는지만 알려주므로 상태와 기한으로 가려낸다. */
 export function closedReason({ request, estimate }: QuoteDetail, now = Date.now()): string[] {
+  if (request.dayBooked) {
+    return ['그날 이미 예약된 이사가 있어요',
+      request.status === 'SENT' ? '고객도 지금은 이 견적을 고를 수 없어요' : '하루에 한 건만 예약할 수 있어요'];
+  }
+  const fixable = request.dayClosed ? { reason: '쉬는 날로 정한 날이에요', fix: '쉬는 날을 바꾸면' }
+    : request.shortOfTrucks ? { reason: '이 이사에 필요한 트럭이 부족해요', fix: '보유 트럭을 고치면' } : null;
+  if (fixable && request.status === 'SENT') return [fixable.reason, '고객도 지금은 이 견적을 고를 수 없어요'];
+  if (fixable && !isExpired(request, now)) return [fixable.reason, `${fixable.fix} 견적을 보낼 수 있어요`];
   switch (request.status) {
     case 'SENT': return ['견적을 고칠 수 있는 기한이 지났어요', '고객은 보낸 견적을 계속 고를 수 있어요'];
     case 'RECEIVED':
@@ -31,6 +39,31 @@ export function closedReason({ request, estimate }: QuoteDetail, now = Date.now(
         : ['받을 수 있는 견적이 모두 찼어요', '다른 업체가 견적을 거두면 보낼 수 있어요'];
     case 'CLOSED': return CLOSED;
     default: return ['지금은 견적을 보낼 수 없어요'];
+  }
+}
+
+export type SheetAction = Extract<DetailAction, 'decline' | 'withdraw' | 'request-completion'>;
+
+/** 한 번 더 확인하는 시트의 문구. */
+export function sheetText(action: SheetAction, request: QuoteRequest, now = Date.now()) {
+  const expired = isExpired(request, now);
+  const unavailable = request.dayBooked || request.dayClosed || request.shortOfTrucks;
+  const fix = request.dayBooked ? '그날 예약이 취소되고' : request.dayClosed ? '쉬는 날을 바꾸고' : '보유 트럭을 고치고';
+  const onceFree = `${fix} 견적 자리가 남아 있으면 기한 안에 다시 보낼 수 있어요`;
+  switch (action) {
+    case 'decline': {
+      // 기한이 지난 요청에는 다시 보낼 수 있다고 적지 않는다.
+      const again = expired ? [] : [unavailable ? onceFree : '기한 안에는 다시 견적을 보낼 수 있어요'];
+      return { title: '이 요청을 넘길까요?', confirm: '요청 넘기기', cancel: '취소', lines: ['고객에게는 알리지 않아요', ...again] };
+    }
+    case 'withdraw': {
+      const again = !expired && unavailable ? onceFree
+        : !expired && request.canSendQuote ? '기한 안에는 다시 보낼 수 있어요' : '기한이 지나서 거두면 다시 보낼 수 없어요';
+      return { title: '견적을 거둘까요?', confirm: '견적 거두기', cancel: '그대로 두기', lines: ['고객이 이 견적을 볼 수 없게 돼요', again] };
+    }
+    case 'request-completion':
+      return { title: '이사를 마쳤나요?', confirm: '완료 요청하기', cancel: '아직이에요',
+        lines: ['고객에게 이사 완료를 눌러 달라고 알려요', '빠진 짐이 없는지 확인해 주세요'] };
   }
 }
 
