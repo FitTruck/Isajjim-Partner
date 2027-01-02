@@ -60,7 +60,10 @@
     "ios": {
       "bundleIdentifier": "com.isajjim.partner",
       "usesAppleSignIn": true,
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.isajjim.partner",
